@@ -1,0 +1,101 @@
+<!doctype html>
+<html lang="sv">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Djurbur – ritning och materiallista för en utomhusbur med tak</title>
+    <meta name="description" content="Välj mått och få ritning, kaplista och inköpslista för en utomhusinhägnad i trä med plåttak, för sommar och vinter." />
+    <link rel="stylesheet" href="/src/style.css" />
+  </head>
+  <body>
+    <header class="top">
+      <h1>Djurbur</h1>
+      <p>Bygg en utomhusbur i trä med nät och plåttak. Välj djur och mått, så får du ritning, kaplista och inköpslista för just den storleken, räknad för att stå ute både sommar och vinter.</p>
+    </header>
+
+    <nav id="animals" class="models" aria-label="Välj djur"></nav>
+
+    <main class="work">
+      <section class="stage">
+        <div id="viewer" class="viewer" aria-label="3D-vy av buren"></div>
+        <div class="stage-foot">
+          <p class="hint">Dra för att rotera, scrolla för att zooma. Rutnätet på marken är 0,5 m.</p>
+          <label class="toggle"><input type="checkbox" id="show-roof" checked /> Visa takplåten</label>
+        </div>
+      </section>
+
+      <form id="panel" class="panel" onsubmit="return false">
+        <h2 id="animal-name"></h2>
+        <p id="animal-blurb" class="blurb"></p>
+
+        <fieldset>
+          <legend>Mått</legend>
+          <div id="size-controls"></div>
+        </fieldset>
+
+        <fieldset>
+          <legend>Tak och skydd</legend>
+          <div id="roof-controls"></div>
+        </fieldset>
+
+        <fieldset>
+          <legend>Förslag</legend>
+          <dl id="summary" class="summary"></dl>
+          <p id="fit" class="fit" role="status"></p>
+          <ul id="notes" class="notes"></ul>
+        </fieldset>
+      </form>
+    </main>
+
+    <section class="sheet" id="drawings-section">
+      <h2>Ritning</h2>
+      <p class="lead">Alla mått i millimeter. Framsidan är den höga sidan med dörren; taket lutar bakåt så att regn och snö rinner av på baksidan.</p>
+      <div id="drawings" class="drawings"></div>
+      <ul class="legend">
+        <li><span class="swatch wood"></span>Tryckimpregnerad stomme</li>
+        <li><span class="swatch roofwood"></span>Takreglar och bärläkt</li>
+        <li><span class="swatch door"></span>Dörrblad</li>
+        <li><span class="swatch mesh"></span>Nät</li>
+        <li><span class="swatch sheetmetal"></span>Takplåt</li>
+      </ul>
+    </section>
+
+    <section class="sheet">
+      <h2>Materialåtgång</h2>
+      <p class="lead">En uppskattning utifrån ritningen. Virket är fördelat på hela köplängder med sågspår inräknat; nätet har fem procent spill.</p>
+      <div class="lists">
+        <div>
+          <h3>Inköpslista</h3>
+          <div class="table-wrap"><table id="buy"></table></div>
+          <details class="scheme">
+            <summary>Kapschema: vilka bitar som sågas ur vilken längd</summary>
+            <div id="scheme"></div>
+          </details>
+        </div>
+        <div>
+          <h3>Kaplista</h3>
+          <div class="table-wrap"><table id="cut"></table></div>
+        </div>
+      </div>
+    </section>
+
+    <section class="sheet">
+      <h2>Materialtips: billigt och lätt att få tag på</h2>
+      <p class="lead">Tipsen följer dina val ovan. Priserna är ungefärliga och från december 2026.</p>
+      <div id="tips" class="tip-grid"></div>
+    </section>
+
+    <section class="tips">
+      <h2>Bra att veta</h2>
+      <ul>
+        <li><strong>Byggordning:</strong> lägg ut plattorna och syllen i våg, res fram- och bakvägg, sätt gavelstolparna, lägg takreglar och bärläkt, skruva plåten, och spänn nätet sist. Dörrbladet byggs liggande på marken.</li>
+        <li><strong>Snö:</strong> takreglarna är valda med en tumregel för snölast och spännvidd. Det är en uppskattning och inte en konstruktionsberäkning. Bor du snörikare än zonen du valt: gå upp en dimension. Snözonen för din ort finns på Boverkets snözonskarta.</li>
+        <li><strong>Djurens regler:</strong> minsta ytor, krav på vindskydd och hur länge olika djur får hållas ute året runt står i Jordbruksverkets föreskrifter. Kontrollera dem för ditt djurslag innan du bestämmer måtten: <a href="https://jordbruksverket.se/djur" rel="noopener">jordbruksverket.se/djur</a>.</li>
+        <li><strong>Bygglov:</strong> en bur med tak kan räknas som en byggnad. Hör med kommunen om den är stor eller hamnar nära tomtgränsen, och prata med grannen.</li>
+        <li><strong>Placering:</strong> ställ buren så att den får skugga mitt på dagen, med baksidan mot den förhärskande vinden, och inte i en svacka där vatten blir stående.</li>
+      </ul>
+    </section>
+
+    <script type="module" src="/src/main.ts"></script>
+  </body>
+</html>
