@@ -33,7 +33,13 @@ export const BATTEN = { t: 45, w: 70 }
 export const FASCIA = { t: 22, w: 120 }
 
 export const SLOPE_MIN = 6
-export const SLOPE_MAX = 20
+export const SLOPE_MAX = 45
+/**
+ * Från den här lutningen räknar sidan med att snön glider av plåten av sig själv.
+ * Snölastnormen (Eurokod 1, formfaktor för pulpettak) räknar med full snö upp till 30°
+ * och minskar den sedan rakt ner till noll vid 60°.
+ */
+export const SNOW_SLIDES_FROM = 30
 
 export const MESH = { width: 1000, overlap: 25, rolls: [5000, 10000, 25000] }
 export const SKIRT = { width: 500, rolls: [5000, 25000] }

@@ -1,4 +1,4 @@
-import { getAnimal } from './catalog'
+import { SNOW_SLIDES_FROM, getAnimal } from './catalog'
 import type { Plan } from './plan/build'
 
 export interface Tip {
@@ -40,6 +40,9 @@ export function materialTips(plan: Plan): Tip[] {
         'Trapetsplåt (t.ex. TP20, 0,5 mm) är det billigaste tak som håller i decennier, tål snö och går att köpa i färdiga längder så att varje plåt når från takfot till takfot utan skarv.',
         'Fråga plåtslagerier och bygghandlar efter restplåt, andrasortering eller felkapade längder. Färgen spelar ingen roll på en bur och priset är ofta betydligt lägre. Begagnad plåt från rivningar fungerar lika bra.',
         `Takreglar 45 × ${plan.rafter.h} och bärläkt 45 × 70 kan vara obehandlat konstruktionsvirke (C24). Det sitter torrt under plåten och är billigare än impregnerat.`,
+        plan.snowSlides
+          ? `Med ${plan.input.slope}° lutning glider snön av den släta plåten av sig själv. Sätt inga snörasskydd och ingen hängränna på baksidan; raset river med sig rännan.`
+          : `Med ${plan.input.slope}° lutning rinner regn och smältvatten av, men snön ligger kvar tills den smälter. Ska den glida av själv behövs ungefär ${SNOW_SLIDES_FROM}° eller mer, och då blir baksidan lägre.`,
         'Plåt droppar kondens och smattrar i regn. En skiva plywood eller en bit takpapp under plåten över sovplatsen dämpar båda.',
       ],
     },

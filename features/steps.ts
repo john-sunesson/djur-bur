@@ -138,8 +138,28 @@ Then('är takreglarna 45 × {int} med högst {int} mm mellan sig', (w: World, h:
 Then('är ingen takregel överutnyttjad', (w: World) => {
   expect(w.plan.rafter.ok).toBe(true)
   expect(w.plan.rafter.utilization).toBeLessThanOrEqual(1)
-  expect(w.plan.rafter.h).toBeGreaterThanOrEqual(w.plan.rafter.span / 20)
+  // Styvheten räknas på regelns verkliga längd mellan väggarna, alltså längs lutningen.
+  const along = w.plan.rafter.span / Math.cos((w.input.slope * Math.PI) / 180)
+  expect(w.plan.rafter.h).toBeGreaterThanOrEqual(along / 20)
   expect(w.plan.errors).toEqual([])
+})
+
+Then('räknar förslaget med att snön {string}', (w: World, what: string) => {
+  const slides = what === 'glider av bakåt'
+  expect(w.plan.snowSlides).toBe(slides)
+  expect(w.plan.notes.some((n) => /Snön glider av bakåt/.test(n))).toBe(slides)
+  // Bakåt är den låga sidan, bort från dörren.
+  const top = (wall: Wall) => Math.max(...w.plan.parts.filter((p) => p.kind === 'plate' && p.wall === wall).map((p) => span(p, 2)[1]))
+  expect(top('back')).toBeLessThan(top('front'))
+  expect(w.plan.door.x0).toBeGreaterThan(0)
+  expect(w.plan.parts.filter((p) => p.wall === 'door').every((p) => span(p, 1)[1] <= w.plan.frameW)).toBe(true)
+})
+
+Then('är takreglarna minst lika grova som vid {int} graders lutning', (w: World, deg: number) => {
+  const flat = buildPlan({ ...w.input, slope: deg })
+  expect(w.plan.rafter.h).toBeGreaterThanOrEqual(flat.rafter.h)
+  expect(w.plan.rafter.maxCc).toBeLessThanOrEqual(flat.rafter.maxCc)
+  for (const r of of(w, 'rafter')) expect(r.w).toBe(w.plan.rafter.h)
 })
 
 /** Läktradernas lägen längs taket, mätt från takregelns framände. */

@@ -21,6 +21,19 @@ describe('takregel', () => {
     expect(rafterHolds(95, 1900, 1000, 1.5)).toBe(true)
   })
 
+  it('ett brantare tak ger längre regel mellan väggarna och kräver därför högre regel', () => {
+    expect(rafterHolds(95, 1800, 1000, 1.5, 0)).toBe(true)
+    expect(rafterHolds(95, 1800, 1000, 1.5, 15)).toBe(true)
+    expect(rafterHolds(95, 1800, 1000, 1.5, 30)).toBe(false)
+    expect(chooseRafter(1905, 2.5, 8).h).toBe(120)
+    expect(chooseRafter(1905, 2.5, 40).h).toBe(145)
+  })
+
+  it('snölasten minskas inte för att taket är brant, och egentyngden ökar', () => {
+    expect(designLoad(2.5, 45)).toBeGreaterThan(designLoad(2.5, 0))
+    expect(designLoad(2.5, 45) - designLoad(2.5, 0)).toBeCloseTo(0.83 * 1.2 * 0.25 * (Math.SQRT2 - 1), 6)
+  })
+
   it('väljer hellre gles stolpsättning med grövre regel än tät med klen', () => {
     expect(chooseRafter(2905, 2.5)).toEqual({ h: 170, maxCc: 1000, ok: true })
   })

@@ -15,6 +15,7 @@ import {
   ROOF,
   SIDE_POST_CC,
   SKIRT,
+  SNOW_SLIDES_FROM,
   T,
   type AnimalId,
 } from '../catalog'
@@ -87,6 +88,8 @@ export interface Plan {
   sidePostY: number[]
   rafter: { h: number; length: number; span: number; maxCc: number; ok: boolean; utilization: number }
   battenRows: number
+  /** Taket är så brant att snön glider av plåten av sig själv. Takreglarna räknas ändå för full snölast. */
+  snowSlides: boolean
   door: { x0: number; width: number; height: number; leafW: number; leafH: number; header: boolean; hinges: number; latches: number }
   roof: { width: number; slopeLength: number; area: number; sheets: number; sheetLength: number; courses: number }
   mesh: { runs: MeshRun[]; length: number; area: number }
@@ -145,7 +148,7 @@ export function buildPlan(input: Input): Plan {
   const fall = Math.round(tan * span)
   const Hb = Hf - fall
 
-  const choice = chooseRafter(span, input.snow)
+  const choice = chooseRafter(span, input.snow, input.slope)
   const bays = Math.max(1, Math.ceil((L - T) / choice.maxCc - EPS))
   // Jämn delning, utom när första facket då blir för smalt för dörren: då får dörrfacket
   // den bredd dörren behöver och resten delas jämnt.
@@ -269,9 +272,10 @@ export function buildPlan(input: Input): Plan {
 
   // --- Tak: takreglar över varje stolppar, kortlingar över hammarbanden, bärläkt, vindskivor, plåt ---
   const h = choice.h
-  // Regeln kapas vinkelrätt. Utsprånget mäts vågrätt till regelns ovankant fram och underkant bak,
-  // så den börjar s0 framför punkten där underkanten korsar utsprångslinjen.
-  const s0 = -h * tan
+  // Regeln kapas vinkelrätt. Utsprånget mäts vågrätt till läktens ovankant fram och regelns underkant bak,
+  // så regeln börjar s0 framför punkten där underkanten korsar utsprångslinjen. Då når träet under plåten
+  // ända ut till utsprånget oavsett hur brant taket är.
+  const s0 = -(h + BATTEN.t) * tan
   const rafterLen = Math.round((B + 2 * EAVE) / cos - s0)
   const rafterSec = { t: T, w: h }
   /** Punkt på taket: s mm längs takregeln från dess framände, d mm vinkelrätt ut från regelns underkant. */
@@ -341,11 +345,16 @@ export function buildPlan(input: Input): Plan {
     const how = Hb > 0 ? `Baksidan blir bara ${Math.round(Hb / 10)} cm hög.` : 'Baksidan blir för låg: taket lutar ända ner till marken.'
     errors.push(`${how} Öka höjden eller minska bredden eller taklutningen.`)
   }
-  if (!choice.ok) {
+  const snowSlides = input.slope >= SNOW_SLIDES_FROM
+  // För låg baksida är grundfelet; då är takregelns mått ointressant.
+  if (!choice.ok && !errors.length) {
     errors.push('Taket spänner för långt för den valda snömängden. Minska bredden.')
   }
   if (runs[0].courses * (MESH.width - MESH.overlap) - Hf > 600) {
     notes.push(`Översta nätvåden på framsidan blir en smal remsa. ${runs[0].courses - 1} m hög framsida utnyttjar nätrullens bredd bättre.`)
+  }
+  if (snowSlides) {
+    notes.push('Snön glider av bakåt. Lämna minst en meter fritt bakom buren, ställ inget ömtåligt där och häng ingen ränna på baksidan.')
   }
   if (doorH < 1500) {
     notes.push('Buren är för låg att gå in i. Dörren blir en lucka; räkna med att nå in och städa på knä.')
@@ -361,8 +370,9 @@ export function buildPlan(input: Input): Plan {
     cc,
     postX,
     sidePostY,
-    rafter: { h, length: rafterLen, span, maxCc: choice.maxCc, ok: choice.ok, utilization: utilization(h, span, cc, input.snow) },
+    rafter: { h, length: rafterLen, span, maxCc: choice.maxCc, ok: choice.ok, utilization: utilization(h, span, cc, input.snow, input.slope) },
     battenRows: rows.length,
+    snowSlides,
     door: { x0: doorX0, width: doorW, height: doorH, leafW, leafH, header, hinges: leafH > 1500 ? 3 : 2, latches: leafH > 1200 ? 2 : 1 },
     roof: { width: roofWidth, slopeLength, area: (roofWidth * slopeLength) / 1e6, sheets, sheetLength, courses },
     mesh: { runs, length: meshLength, area: meshArea },

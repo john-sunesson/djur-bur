@@ -1,4 +1,4 @@
-import { ANIMALS, LIMITS, MESH, SLOPE_MAX, SLOPE_MIN, SNOW_ZONES, getAnimal, type AnimalId } from './catalog'
+import { ANIMALS, LIMITS, MESH, SLOPE_MAX, SLOPE_MIN, SNOW_SLIDES_FROM, SNOW_ZONES, getAnimal, type AnimalId } from './catalog'
 import { buildPlan, type Input, type Plan } from './plan/build'
 import { cutList, describeLengths, shoppingList, type Shopping } from './plan/buy'
 import { frontView, planView, roofView, sideView } from './draw/svg'
@@ -30,7 +30,7 @@ const SIZE_PARAMS: ParamDef[] = [
   { key: 'height', label: 'Höjd fram', unit: 'm', min: LIMITS.height.min / 1000, max: LIMITS.height.max / 1000, step: 0.05, help: 'Vägghöjd på den höga sidan. 2,0 m ger ståhöjd och precis två nätvåder.' },
 ]
 const ROOF_PARAMS: ParamDef[] = [
-  { key: 'slope', label: 'Taklutning', unit: '°', min: SLOPE_MIN, max: SLOPE_MAX, step: 1, help: 'Trapetsplåt behöver minst cirka 6°. Brantare tak släpper snön lättare men gör baksidan lägre.' },
+  { key: 'slope', label: 'Taklutning', unit: '°', min: SLOPE_MIN, max: SLOPE_MAX, step: 1, help: `Vatten rinner av redan vid ${SLOPE_MIN}°. Från ungefär ${SNOW_SLIDES_FROM}° glider också snön av plåten av sig själv. Brantare tak gör baksidan lägre.` },
   { key: 'snow', label: 'Snö där du bor', unit: '', min: 0, max: 0, step: 1, options: SNOW_ZONES, help: 'Syd- och västkusten har oftast zon 1–1,5, större delen av Götaland och Svealand 2–2,5 och stora delar av Norrland 3 eller mer. Styr takreglarnas dimension och hur tätt stolparna står.' },
   {
     key: 'skirt',
@@ -131,6 +131,7 @@ function renderSummary() {
     ['Höjd', `${metres(p.hFront)} fram, ${metres(p.hBack)} bak`],
     ['Stomme', `Regel 45 × ${p.frameW}, stolpar c/c ${p.postX[1] - p.postX[0] < p.cc - 1 || p.postX[p.bays] - p.postX[p.bays - 1] < p.cc - 1 ? 'högst ' : ''}${fmt(p.cc)} mm`],
     ['Takreglar', `${p.postX.length} st 45 × ${p.rafter.h}, ${metres(p.rafter.length)} långa`],
+    ['Lutning', `${fmt(p.input.slope)}° bakåt: vatten rinner av, snön ${p.snowSlides ? 'glider av' : 'ligger kvar'}`],
     ['Tak', `${p.roof.sheets * p.roof.courses} plåtar à ${metres(p.roof.sheetLength, 1)}, ${fmt(p.roof.area, 1)} m²`],
     ['Nät', `${fmt(shopping.mesh.need / 1000, 1)} m av ${MESH.width / 1000} m bred rulle`],
     ['Dörr', `${fmt(p.door.width)} × ${fmt(p.door.height)} mm`],
@@ -145,7 +146,7 @@ function renderSummary() {
     fit.textContent = `✗ ${p.errors.join(' ')}`
   } else {
     fit.className = 'fit ok'
-    fit.textContent = `✓ Takreglarna utnyttjas till ${fmt(p.rafter.utilization * 100)} % vid snözon ${fmt(p.input.snow, 1)}.`
+    fit.textContent = `✓ Takreglarna utnyttjas till ${fmt(p.rafter.utilization * 100)} % vid snözon ${fmt(p.input.snow, 1)}${p.snowSlides ? ', räknat som om snön låg kvar' : ''}.`
   }
   $('notes').replaceChildren(...p.notes.map((n) => el('li', n)))
 }
